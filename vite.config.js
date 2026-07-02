@@ -1,8 +1,9 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import path, { resolve } from 'path';
 import { fileURLToPath } from 'url';
 import fs from 'fs';
+import process from 'process';
 import eslint from 'vite-plugin-eslint';
 import viteCustomPluginImport from './vite-custom-plugin-import';
 
@@ -40,7 +41,8 @@ const loadLocalSettings = async () => {
 // https://vite.dev/config/
 export default defineConfig(async ({ mode }) => {
   const isDev = mode === 'development';
-
+  const env = loadEnv(mode, process.cwd(), '');
+  Object.assign(process.env, env);
   return {
     base: './',
     root: './src',
@@ -118,6 +120,15 @@ export default defineConfig(async ({ mode }) => {
         include: ['src/**/*.{js,ts,vue,jsx,tsx}'],
       }),
     ].filter(Boolean),
+    server: {
+      port: parseInt(process.env.VITE_DEV_PORT),
+      proxy: {
+        [process.env.PROXY_PATH]: {
+          target: process.env.PROXY_TARGET,
+          changeOrigin: true,
+        },
+      },
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),
